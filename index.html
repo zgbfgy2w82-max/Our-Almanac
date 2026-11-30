@@ -1,0 +1,2007 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C0A0E">
+<meta name="description" content="A private shared almanac for medicine, the menstrual cycle and reminders. Stored only on this device.">
+<title>Our Almanac</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap">
+<style>
+/* =========================================================
+   1. DESIGN TOKENS
+   Palette from the brief. --gold-deep is a darker gold used only
+   for thin outlines and small text so it meets WCAG AA contrast.
+   ========================================================= */
+:root {
+  --wine: #5C0A1A;
+  --cherry: #9B1B30;
+  --ruby: #B3263E;
+  --cream: #F6EBDD;
+  --gold: #C9A24A;
+  --gold-deep: #8C6A24;
+  --espresso: #1C0A0E;
+  --card: #FBF5EC;
+  --ink: #1C0A0E;
+  --muted: #5B4347;
+  --missed: #8E2A36;
+  --field: #FFFDF9;
+  --field-edge: #8A6F62;
+  --radius: 16px;
+  --pad: 14px;
+  --serif: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --emboss: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.28), 0 2px 4px rgba(28,10,14,.25);
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+
+/* =========================================================
+   2. BASE & TYPOGRAPHY
+   ========================================================= */
+*,*::before,*::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body {
+  margin: 0; min-height: 100vh; font-family: var(--sans); font-size: 16px; line-height: 1.55; color: var(--ink);
+  background: radial-gradient(120% 60% at 50% 0%, #FBF3E7 0%, var(--cream) 55%, #E9D4BA 100%);
+}
+h1, h2, h3 { font-family: var(--serif); color: var(--wine); line-height: 1.15; margin: 0; }
+h1 { font-size: 2rem; font-weight: 700; color: var(--cream); }
+h2 { font-size: 1.85rem; font-weight: 700; }
+h2:focus { outline: none; }
+h3 { font-size: 1.35rem; font-weight: 600; }
+h4 { font-size: 1rem; margin: 0; font-weight: 700; }
+p { margin: 0 0 .6em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:focus-visible { outline: 3px solid var(--wine); outline-offset: 2px; }
+.dark :focus-visible { outline-color: var(--gold); }
+.muted { color: var(--muted); }
+.hint { font-size: .88rem; color: var(--muted); margin: 0; }
+.meta { font-size: .9rem; color: var(--muted); margin: 2px 0 0; }
+.err { display: block; margin: 6px 0 0; font-size: .88rem; font-weight: 600; color: var(--missed); }
+.kicker { margin: 0 0 4px; color: var(--muted); font-size: .95rem; }
+.greet { font-size: 2.1rem; margin-bottom: 14px; }
+.big { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; color: var(--wine); line-height: 1; }
+
+/* =========================================================
+   3. LAYOUT: APP SHELL, MASTHEAD, BEADS, GRID
+   ========================================================= */
+.rug { position: fixed; inset: 0; width: 100%; height: 100%; opacity: .07; pointer-events: none; z-index: 0; }
+.app { position: relative; z-index: 1; min-height: 100vh; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+main { max-width: 760px; margin: 0 auto; padding: 0 var(--pad); }
+.masthead {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  margin: 0 calc(-1 * var(--pad)) 26px; padding: 18px var(--pad) 22px;
+  background: var(--espresso); color: var(--cream); border-bottom: 2px solid var(--gold);
+}
+/* Pearl-bead edge under the masthead */
+.masthead::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 6px;
+  background: radial-gradient(circle closest-side, #FFF6E4 0 30%, var(--gold) 65%, transparent 70%) 0 0 / 12px 6px repeat-x;
+}
+.masthead p { margin: 0; font-size: .92rem; }
+.medallion { width: 48px; height: 48px; color: var(--gold); flex: none; }
+.medallion.sm { width: 30px; height: 30px; }
+.view-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; }
+.view[hidden] { display: none; }
+/* Beaded row between framed cards */
+.beads {
+  height: 10px; margin: 6px 0 22px;
+  background: radial-gradient(circle closest-side, #FFF8EA 0 30%, var(--gold) 65%, var(--gold-deep) 100%) center / 12px 10px repeat-x;
+}
+.grid-2 { display: grid; gap: 0 14px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+.grid-2 > .field { margin-bottom: 14px; }
+
+/* =========================================================
+   4. CARDS: rounded, thin double gold keylines, corner ornaments
+   ========================================================= */
+.card {
+  position: relative; background: var(--card); border: 1px solid var(--gold);
+  border-radius: var(--radius); padding: 20px 18px; margin: 0 0 18px;
+  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px rgba(201,162,74,.55), 0 8px 22px rgba(28,10,14,.08);
+}
+.card::before {
+  content: ""; position: absolute; inset: 7px; pointer-events: none; opacity: .75;
+  background:
+    linear-gradient(var(--gold), var(--gold)) top left / 12px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top left / 1px 12px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top right / 12px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top right / 1px 12px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom left / 12px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom left / 1px 12px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 12px 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 1px 12px no-repeat;
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.empty {
+  margin: 0; padding: 18px; text-align: center; color: var(--muted);
+  border: 1px dashed var(--gold-deep); border-radius: 12px; background: rgba(255,253,249,.6);
+}
+.plain { list-style: none; margin: 0; padding: 0; }
+
+/* =========================================================
+   5. CONTROLS: embossed buttons, forms, chips, tags
+   ========================================================= */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; min-width: 44px; padding: 10px 18px; border: 1px solid var(--wine); border-radius: 999px;
+  background: var(--cherry); color: var(--cream); font-weight: 600; letter-spacing: .01em;
+  box-shadow: var(--emboss); cursor: pointer; text-decoration: none;
+  transition: background-color .2s var(--ease), transform .2s var(--ease), opacity .2s var(--ease);
+}
+.btn:hover { background: var(--ruby); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn.ghost { background: transparent; color: var(--wine); box-shadow: none; }
+.btn.ghost:hover { background: rgba(92,10,26,.08); }
+.btn.danger { background: var(--wine); }
+.btn.danger:hover { background: var(--cherry); }
+.btn.small { padding: 8px 14px; font-size: .92rem; }
+.btn.icon { min-width: 44px; padding: 0; border-radius: 50%; font-size: 1.4rem; line-height: 1; }
+.block { width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+
+.field { margin-bottom: 14px; }
+.field > label, .check { display: block; font-weight: 600; font-size: .92rem; margin: 0 0 6px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; margin: 0 0 14px; }
+input:not([type=checkbox]), select, textarea {
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--field-edge);
+  border-radius: 12px; background: var(--field); color: var(--ink);
+}
+textarea { min-height: 84px; resize: vertical; }
+input[type=checkbox] { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--cherry); }
+[aria-invalid=true] { border-color: var(--missed); box-shadow: 0 0 0 1px var(--missed); }
+fieldset { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+legend { font-weight: 600; font-size: .92rem; padding: 0; margin: 0 0 6px; }
+.time-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.time-row input { flex: 1; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px;
+  background: var(--espresso); color: var(--cream); border: 1px solid var(--gold);
+  font-size: .86rem; font-weight: 600; white-space: nowrap;
+}
+.tag { display: inline-block; padding: 0 8px; border-radius: 999px; background: rgba(201,162,74,.25); color: var(--wine); font-size: .8rem; font-weight: 600; }
+.overdue-tag { color: var(--missed); font-weight: 700; }
+.done-msg { color: var(--wine); font-weight: 600; margin: 0; }
+
+/* =========================================================
+   6. LISTS: history, medicine cards, doses, periods, reminders
+   ========================================================= */
+.hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hist li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px;
+  padding: 10px 12px; border-radius: 12px; background: var(--field); border: 1px solid rgba(92,10,26,.14);
+}
+.hist li > span:first-child, .hist li > div:first-child { flex: 1 1 180px; min-width: 0; }
+.hist .actions { margin-top: 0; }
+.hist li.missed { color: var(--missed); background: #F6E9E6; border-color: rgba(142,42,54,.4); }
+.hist-day { margin: 18px 0 8px; font-size: 1rem; }
+.med { padding: 14px; margin-bottom: 10px; border: 1px solid rgba(92,10,26,.2); border-radius: 14px; background: var(--field); }
+.med h4 { margin-bottom: 2px; }
+.note { margin: 6px 0 0; font-style: italic; }
+.dose-list { display: grid; gap: 8px; }
+.dose {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; cursor: pointer;
+  border-radius: 12px; border: 1px solid rgba(92,10,26,.2); background: var(--field);
+  transition: border-color .2s var(--ease), background-color .2s var(--ease);
+}
+.dose:hover { border-color: var(--cherry); }
+.dose-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dose-time { font-size: .92rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dose-stamp { font-size: .86rem; color: var(--muted); }
+.dose.missed { border-color: var(--missed); background: #F6E9E6; }
+.dose.missed .dose-stamp { color: var(--missed); font-weight: 700; }
+.rem {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; padding: 12px; margin-bottom: 8px;
+  border-radius: 12px; border: 1px solid rgba(92,10,26,.16); background: var(--field);
+}
+.rem-check { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; }
+.rem-body { min-width: 0; }
+.rem-text { font-weight: 600; margin: 0; }
+.rem.done .rem-text { text-decoration: line-through; color: var(--muted); }
+.rem-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
+.stats > div { padding: 12px; border-radius: 12px; background: var(--field); border: 1px solid rgba(92,10,26,.14); }
+.stats dt { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.stats dd { margin: 4px 0 0; font-family: var(--serif); font-size: 1.4rem; font-weight: 700; color: var(--wine); line-height: 1.2; }
+.disclaimer { margin-top: 12px; }
+
+/* =========================================================
+   7. CALENDAR: ruby period days, gold dashed predictions
+   ========================================================= */
+.cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.cal-nav h3 { text-align: center; flex: 1; }
+.cal { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.cal th { font-size: .76rem; color: var(--muted); font-weight: 600; padding: 2px 0; }
+.cal td {
+  height: 46px; text-align: center; vertical-align: middle; border-radius: 12px;
+  background: var(--field); border: 1px solid rgba(92,10,26,.1); font-variant-numeric: tabular-nums;
+}
+.cal td.empty { background: none; border-color: transparent; }
+.cal td.period { background: var(--ruby); color: var(--cream); font-weight: 700; border-color: var(--wine); }
+.cal td.predicted { background: transparent; border: 2px dashed var(--gold-deep); }
+.cal td.today { box-shadow: inset 0 0 0 2px var(--wine); }
+.cal td.period.today { box-shadow: inset 0 0 0 2px var(--gold); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: .88rem; color: var(--muted); }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+.swatch.p { background: var(--ruby); }
+.swatch.f { border: 2px dashed var(--gold-deep); }
+
+/* =========================================================
+   8. NAVIGATION: bottom tabs (mobile), sidebar (desktop), toast
+   ========================================================= */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 2px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: var(--espresso); border-top: 2px solid var(--gold);
+}
+.tab {
+  flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 4px 2px; border: 0; border-radius: 12px; background: none; color: var(--cream);
+  font-size: .78rem; font-weight: 600; cursor: pointer;
+  transition: background-color .2s var(--ease), color .2s var(--ease);
+}
+.tab:hover { background: rgba(201,162,74,.12); }
+.tab[aria-current=page] { color: var(--gold); background: rgba(201,162,74,.16); }
+.ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.side-brand { display: none; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 50;
+  max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 999px;
+  background: var(--espresso); color: var(--cream); border: 1px solid var(--gold);
+  box-shadow: 0 10px 30px rgba(0,0,0,.3); text-align: center; font-size: .94rem; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 8px); transition: opacity .25s var(--ease), transform .25s var(--ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (min-width: 900px) {
+  :root { --pad: 32px; }
+  .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); padding-bottom: 0; }
+  .tabs {
+    position: sticky; top: 0; height: 100vh; flex-direction: column; gap: 6px;
+    padding: 28px 14px; border-top: 0; border-right: 2px solid var(--gold);
+  }
+  .tab { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 48px; padding: 0 16px; font-size: 1rem; }
+  .side-brand { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 20px; color: var(--cream); text-align: center; }
+  .side-brand .medallion { width: 64px; height: 64px; }
+  .side-brand strong { font-family: var(--serif); font-size: 1.45rem; font-weight: 700; }
+  main { max-width: 1040px; padding: var(--pad) var(--pad) 64px; }
+  .toast { bottom: 28px; }
+}
+
+/* =========================================================
+   9. LOCK SCREEN & DIALOG
+   ========================================================= */
+#lock {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(circle at 50% 30%, #3A1620 0%, var(--espresso) 70%);
+}
+.lock-card { width: min(100%, 380px); text-align: center; margin: 0; }
+.lock-card .medallion { width: 64px; height: 64px; margin: 0 auto 10px; }
+.lock-card .field { text-align: left; }
+.pin-input { letter-spacing: .5em; font-size: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+dialog {
+  width: min(calc(100% - 32px), 440px); padding: 0; border: 1px solid var(--gold); border-radius: var(--radius);
+  background: var(--card); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.35);
+}
+dialog::backdrop { background: rgba(28,10,14,.6); }
+.dlg { padding: 22px; }
+.dlg-title { margin-bottom: 8px; }
+/* OK is first in the DOM so Enter confirms; it sits on the right visually */
+.dlg-actions { display: flex; flex-direction: row-reverse; flex-wrap: wrap; justify-content: flex-start; gap: 10px; margin-top: 18px; }
+
+/* =========================================================
+   10. REDUCED MOTION
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Shared SVG definitions: rug texture, medallion and icons, referenced with <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="rug" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M0 48C12 22 24 22 32 48S52 74 64 48 84 22 96 48" fill="none" stroke="#5C0A1A" stroke-width="1.2"/>
+      <path d="M48 40c-6-10-4-20 0-26 4 6 6 16 0 26zM48 56c-6 10-4 20 0 26 4-6 6-16 0-26zM40 48c-10-6-16-4-20 0 4 4 10 6 20 0zM56 48c10-6 16-4 20 0-4 4-10 6-20 0z" fill="#9B1B30"/>
+      <circle cx="48" cy="48" r="3" fill="#C9A24A"/>
+    </pattern>
+    <symbol id="medallion" viewBox="0 0 100 100">
+      <g fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="50" cy="50" r="47"/>
+        <circle cx="50" cy="50" r="40" stroke-width="1" stroke-dasharray="1.5 4.2"/>
+        <path d="M50 10 84 50 50 90 16 50Z"/>
+        <circle cx="50" cy="50" r="22"/>
+      </g>
+      <path d="M50 30c9 10 9 30 0 40-9-10-9-30 0-40z" fill="currentColor"/>
+      <path d="M30 50c10-9 30-9 40 0-10 9-30 9-40 0z" fill="currentColor" opacity=".75"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7zM8.5 8.5l7 7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 19a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  </defs>
+</svg>
+<svg class="rug" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#rug)"/></svg>
+
+<!-- PIN lock screen (shown only when a PIN is set) -->
+<div id="lock" hidden>
+  <div class="card lock-card" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <svg class="medallion" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#medallion" width="100" height="100"/></svg>
+    <h2 id="lock-title">Our Almanac is locked</h2>
+    <p class="muted">Enter your 4-digit PIN to continue.</p>
+    <form id="unlock-form" novalidate>
+      <div class="field">
+        <label for="unlock-input">PIN</label>
+        <input id="unlock-input" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" class="pin-input">
+        <p class="err" data-err="pin" hidden></p>
+      </div>
+      <button class="btn block" type="submit">Unlock</button>
+    </form>
+    <button class="btn ghost block" type="button" data-action="forgot-pin" style="margin-top:12px">Forgot PIN? Erase data on this device</button>
+  </div>
+</div>
+
+<div class="app" id="app">
+
+  <!-- Navigation: bottom tabs on mobile, sidebar on desktop -->
+  <nav class="tabs dark" aria-label="Sections">
+    <div class="side-brand" aria-hidden="true">
+      <svg class="medallion" viewBox="0 0 100 100" focusable="false"><use href="#medallion" width="100" height="100"/></svg>
+      <strong>Our Almanac</strong>
+    </div>
+    <button type="button" class="tab" data-nav="home"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><span>Home</span></button>
+    <button type="button" class="tab" data-nav="medicine"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-pill"/></svg><span>Medicine</span></button>
+    <button type="button" class="tab" data-nav="cycle"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span>Cycle</span></button>
+    <button type="button" class="tab" data-nav="reminders"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><span>Reminders</span></button>
+    <button type="button" class="tab" data-nav="settings"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg><span>Settings</span></button>
+  </nav>
+
+  <main id="main">
+    <header class="masthead">
+      <svg class="medallion" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#medallion" width="100" height="100"/></svg>
+      <div>
+        <h1>Our Almanac</h1>
+        <p>Medicine, cycle and shared reminders</p>
+      </div>
+    </header>
+
+    <!-- 1. HOME: greeting, pinned reminders, today's summary -->
+    <section id="view-home" class="view" aria-labelledby="greet">
+      <p class="kicker" id="today-date"></p>
+      <h2 id="greet" class="greet" tabindex="-1"></h2>
+      <div id="home-body"></div>
+    </section>
+
+    <!-- 2. MEDICINE: checklists, medicine list, add/edit form, history -->
+    <section id="view-medicine" class="view" aria-labelledby="med-title" hidden>
+      <div class="view-head">
+        <svg class="medallion sm" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#medallion" width="100" height="100"/></svg>
+        <h2 id="med-title" tabindex="-1">Medicine</h2>
+      </div>
+      <div class="card">
+        <div class="field">
+          <label for="med-date">Checklist for</label>
+          <input id="med-date" type="date">
+        </div>
+        <p class="hint">Times you set here can trigger browser notifications. Turn them on in Settings.</p>
+      </div>
+      <div id="med-checklist" class="grid-2"></div>
+
+      <section class="card" aria-labelledby="med-form-title">
+        <h3 id="med-form-title">Add a medicine</h3>
+        <form id="med-form" novalidate>
+          <div class="grid-2">
+            <div class="field">
+              <label for="med-name">Name</label>
+              <input id="med-name" name="name" maxlength="80" autocomplete="off" placeholder="e.g. Vitamin D">
+              <p class="err" data-err="name" hidden></p>
+            </div>
+            <div class="field">
+              <label for="med-dose">Dose</label>
+              <input id="med-dose" name="dose" maxlength="40" placeholder="e.g. 1000 IU, 1 tablet">
+            </div>
+            <div class="field">
+              <label for="med-who">Who takes it</label>
+              <select id="med-who" name="who">
+                <option value="">Choose…</option>
+                <option value="a" data-name="a">Partner A</option>
+                <option value="b" data-name="b">Partner B</option>
+                <option value="both">Both</option>
+              </select>
+              <p class="err" data-err="who" hidden></p>
+            </div>
+          </div>
+          <fieldset>
+            <legend>Times of day</legend>
+            <div id="med-times"></div>
+            <button class="btn ghost small" type="button" data-action="add-time">Add a time</button>
+            <p class="err" data-err="time" hidden></p>
+          </fieldset>
+          <div class="field">
+            <label for="med-notes">Notes</label>
+            <textarea id="med-notes" name="notes" maxlength="300" placeholder="With food, before bed…"></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit" id="med-submit">Add medicine</button>
+            <button class="btn ghost" type="button" id="med-cancel" data-action="cancel-med" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="med-list-title">
+        <div class="card-head"><h3 id="med-list-title">Your medicines</h3></div>
+        <div id="med-list"></div>
+      </section>
+
+      <section class="card" aria-labelledby="hist-title">
+        <div class="card-head"><h3 id="hist-title">History</h3><span class="hint">Last 14 days</span></div>
+        <div id="med-history"></div>
+      </section>
+    </section>
+
+    <!-- 3. CYCLE: summary, calendar, log form, period list -->
+    <section id="view-cycle" class="view" aria-labelledby="cycle-title" hidden>
+      <div class="view-head">
+        <svg class="medallion sm" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#medallion" width="100" height="100"/></svg>
+        <h2 id="cycle-title" tabindex="-1">Cycle</h2>
+      </div>
+
+      <section class="card" aria-labelledby="cycle-sum-title">
+        <h3 id="cycle-sum-title">At a glance</h3>
+        <div id="cycle-summary"></div>
+        <div class="actions">
+          <button class="btn" type="button" data-action="end-period">Period ended today</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="cal-title">
+        <div class="cal-nav">
+          <button class="btn ghost icon" type="button" data-action="cal-prev" aria-label="Previous month">‹</button>
+          <h3 id="cal-title" aria-live="polite"></h3>
+          <button class="btn ghost icon" type="button" data-action="cal-next" aria-label="Next month">›</button>
+        </div>
+        <table class="cal" aria-labelledby="cal-title">
+          <thead><tr id="cal-days"></tr></thead>
+          <tbody id="cal-body"></tbody>
+        </table>
+        <div class="legend">
+          <span><i class="swatch p"></i>Logged period</span>
+          <span><i class="swatch f"></i>Predicted (estimate)</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="cycle-form-title">
+        <h3 id="cycle-form-title">Log a period</h3>
+        <form id="cycle-form" novalidate>
+          <div class="grid-2">
+            <div class="field">
+              <label for="cy-start">Start date</label>
+              <input type="date" id="cy-start" name="start">
+              <p class="err" data-err="start" hidden></p>
+            </div>
+            <div class="field">
+              <label for="cy-end">End date <span class="muted">(optional)</span></label>
+              <input type="date" id="cy-end" name="end">
+              <p class="err" data-err="end" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cy-flow">Flow</label>
+            <select id="cy-flow" name="flow">
+              <option value="">Not noted</option>
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="heavy">Heavy</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cy-notes">Notes</label>
+            <textarea id="cy-notes" name="notes" maxlength="300"></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit" id="cy-submit">Save period</button>
+            <button class="btn ghost" type="button" id="cy-cancel" data-action="cancel-cycle" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="cy-list-title">
+        <h3 id="cy-list-title">Logged periods</h3>
+        <div id="cycle-list"></div>
+      </section>
+    </section>
+
+    <!-- 4. REMINDERS: shared list with pinning -->
+    <section id="view-reminders" class="view" aria-labelledby="rem-title" hidden>
+      <div class="view-head">
+        <svg class="medallion sm" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#medallion" width="100" height="100"/></svg>
+        <h2 id="rem-title" tabindex="-1">Reminders</h2>
+      </div>
+
+      <section class="card" aria-labelledby="rem-form-title">
+        <h3 id="rem-form-title">Add a reminder</h3>
+        <form id="reminder-form" novalidate>
+          <div class="field">
+            <label for="rm-text">Reminder</label>
+            <input id="rm-text" name="text" maxlength="200" autocomplete="off" placeholder="Pick up the prescription">
+            <p class="err" data-err="text" hidden></p>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="rm-date">Date <span class="muted">(optional)</span></label>
+              <input type="date" id="rm-date" name="date">
+            </div>
+            <div class="field">
+              <label for="rm-time">Time <span class="muted">(optional)</span></label>
+              <input type="time" id="rm-time" name="time">
+              <p class="err" data-err="time" hidden></p>
+            </div>
+            <div class="field">
+              <label for="rm-who">For</label>
+              <select id="rm-who" name="assignee">
+                <option value="both">Both</option>
+                <option value="a" data-name="a">Partner A</option>
+                <option value="b" data-name="b">Partner B</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rm-tag">Tag <span class="muted">(optional)</span></label>
+              <input id="rm-tag" name="tag" maxlength="24" autocomplete="off" placeholder="Errands">
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" name="pinned"> Pin to Home</label>
+          <div class="actions">
+            <button class="btn" type="submit" id="rem-submit">Add reminder</button>
+            <button class="btn ghost" type="button" id="rem-cancel" data-action="cancel-reminder" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="rem-list-title">
+        <div class="card-head">
+          <h3 id="rem-list-title">Shared list</h3>
+          <span class="hint">Open items first, done at the bottom</span>
+        </div>
+        <div id="rem-list"></div>
+      </section>
+    </section>
+
+    <!-- 5. SETTINGS: names, PIN, notifications, data, reset -->
+    <section id="view-settings" class="view" aria-labelledby="set-title" hidden>
+      <div class="view-head">
+        <svg class="medallion sm" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#medallion" width="100" height="100"/></svg>
+        <h2 id="set-title" tabindex="-1">Settings</h2>
+      </div>
+
+      <section class="card" aria-labelledby="names-title">
+        <h3 id="names-title">Names</h3>
+        <form id="names-form" novalidate>
+          <div class="grid-2">
+            <div class="field">
+              <label for="name-a">Person A</label>
+              <input id="name-a" name="a" maxlength="30">
+              <p class="err" data-err="a" hidden></p>
+            </div>
+            <div class="field">
+              <label for="name-b">Person B</label>
+              <input id="name-b" name="b" maxlength="30">
+              <p class="err" data-err="b" hidden></p>
+            </div>
+          </div>
+          <button class="btn" type="submit">Save names</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="pin-title">
+        <h3 id="pin-title">PIN lock</h3>
+        <p class="muted" id="pin-status"></p>
+        <form id="pin-form" novalidate>
+          <div class="field" id="pin-current-wrap">
+            <label for="pin-current">Current PIN</label>
+            <input id="pin-current" name="current" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off">
+            <p class="err" data-err="current" hidden></p>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="pin-new">New 4-digit PIN</label>
+              <input id="pin-new" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password">
+              <p class="err" data-err="pin" hidden></p>
+            </div>
+            <div class="field">
+              <label for="pin-confirm">Confirm PIN</label>
+              <input id="pin-confirm" name="confirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password">
+              <p class="err" data-err="confirm" hidden></p>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" type="submit" id="pin-submit">Set PIN</button>
+            <button class="btn ghost" type="button" id="lock-now" data-action="lock-now" hidden>Lock now</button>
+            <button class="btn ghost" type="button" id="remove-pin" data-action="remove-pin" hidden>Remove PIN</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="notify-title">
+        <h3 id="notify-title">Browser reminders</h3>
+        <p class="muted">Get a notification at the medicine and reminder times you set, while this app is open.</p>
+        <p class="meta" id="notify-status"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="notify-btn" data-action="toggle-notify">Turn on notifications</button>
+        </div>
+      </section>
+
+      <div class="beads" aria-hidden="true"></div>
+
+      <section class="card" aria-labelledby="data-title">
+        <h3 id="data-title">Your data</h3>
+        <p class="muted">Everything is stored in this browser only. Export a copy regularly. Importing replaces the medicines, periods and reminders here, but keeps your PIN and notification setting.</p>
+        <div class="actions">
+          <button class="btn" type="button" data-action="export">Export JSON</button>
+          <button class="btn ghost" type="button" data-action="pick-import">Import JSON</button>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+        <p class="hint" id="data-summary"></p>
+      </section>
+
+      <section class="card" aria-labelledby="reset-title">
+        <h3 id="reset-title">Reset</h3>
+        <p class="muted">Erase everything on this device, including names and the PIN. You’ll be asked to type RESET to confirm.</p>
+        <div class="actions">
+          <button class="btn danger" type="button" data-action="reset">Reset all data</button>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<!-- Shared confirm dialog for deletes, imports, erasing and reset -->
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-msg">
+  <form method="dialog" class="dlg">
+    <h2 id="confirm-title" class="dlg-title"></h2>
+    <p id="confirm-msg"></p>
+    <div class="field" id="confirm-field" hidden>
+      <label for="confirm-input" id="confirm-label"></label>
+      <input id="confirm-input" autocomplete="off" autocapitalize="characters">
+    </div>
+    <div class="dlg-actions">
+      <button class="btn" id="confirm-ok" value="ok" type="submit">Confirm</button>
+      <button class="btn ghost" id="confirm-cancel" value="cancel" type="submit">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* =========================================================
+   11. CONSTANTS & DATE HELPERS
+   Dates are YYYY-MM-DD strings in the device's local timezone.
+   ========================================================= */
+const SCHEMA_VERSION = 1;           // bump when the stored shape changes, and add a MIGRATIONS step
+const STORE_KEY = 'ourAlmanac.data';
+const VIEWS = ['home', 'medicine', 'cycle', 'reminders', 'settings'];
+const PERSONS = ['a', 'b'];
+const DEFAULT_CYCLE = 28;           // used until two cycle lengths are logged
+const DEFAULT_PERIOD = 5;           // used until a period with an end date is logged
+const MAX_OPEN_PERIOD = 10;         // an open period is shaded at most this many days
+const LOCK_AFTER_MS = 2 * 60 * 1000;
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd();
+const hm = (d = new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const toDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return ymd(d); };
+const diffDays = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
+const fmtDate = (s, opts = { month: 'short', day: 'numeric' }) => toDate(s).toLocaleDateString(undefined, opts);
+const fmtFull = (s) => fmtDate(s, { month: 'short', day: 'numeric', year: 'numeric' });
+const fmtLong = (s) => fmtDate(s, { weekday: 'long', month: 'long', day: 'numeric' });
+const fmtTime = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+const fmtStamp = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const isTime = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s ?? ''));
+const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s ?? ''));
+
+/* =========================================================
+   12. DATA LAYER: SCHEMA, MIGRATION, LOAD, SAVE
+   One versioned JSON object lives under STORE_KEY.
+   ========================================================= */
+function freshState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    people: { a: { name: 'Partner A' }, b: { name: 'Partner B' } },
+    meds: [],       // { id, name, dose, who: 'a'|'b'|'both', times: ['HH:MM'], notes, active, startDate, startTime, createdAt }
+    logs: [],       // { id, medId, person, date, time, takenAt }
+    cycles: [],     // { id, start, end|null, flow, notes, createdAt }
+    reminders: [],  // { id, text, date, time, assignee, tag, pinned, done, doneAt, createdAt }
+    settings: { pinHash: null, notifications: false },
+  };
+}
+
+// Future schema changes go here, for example:
+// MIGRATIONS[1] = (d) => ({ ...d, schemaVersion: 2, newField: [] });
+const MIGRATIONS = {};
+
+/** Brings any stored or imported object up to the current schema and drops malformed entries. */
+function normalize(raw) {
+  let d = { ...raw };
+  let v = Number(d.schemaVersion) || 1;
+  while (v < SCHEMA_VERSION && MIGRATIONS[v]) { d = MIGRATIONS[v](d); v = Number(d.schemaVersion); }
+
+  const base = freshState();
+  const list = (x) => (Array.isArray(x) ? x.filter((i) => i && typeof i === 'object') : []);
+  const withId = (x) => ({ ...x, id: typeof x.id === 'string' && x.id ? x.id : uid() });
+  const name = (x, fallback) => String(x ?? '').trim().slice(0, 30) || fallback;
+
+  const meds = list(d.meds)
+    .filter((m) => typeof m.name === 'string' && m.name.trim())
+    .map((m) => withId({
+      ...m,
+      who: ['a', 'b', 'both'].includes(m.who) ? m.who : 'both',
+      times: Array.isArray(m.times) ? m.times.filter(isTime) : [],
+      active: m.active !== false,
+      startDate: isDate(m.startDate) ? m.startDate : today(),
+      startTime: isTime(m.startTime) ? m.startTime : '00:00',
+    }));
+
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    people: {
+      a: { name: name(d.people?.a?.name, base.people.a.name) },
+      b: { name: name(d.people?.b?.name, base.people.b.name) },
+    },
+    meds,
+    logs: list(d.logs).filter((l) => isDate(l.date) && isTime(l.time)).map(withId),
+    cycles: list(d.cycles).filter((c) => isDate(c.start) && (!c.end || isDate(c.end))).map(withId),
+    reminders: list(d.reminders)
+      .filter((r) => typeof r.text === 'string' && r.text.trim() && (!r.date || isDate(r.date)))
+      .map(withId),
+    settings: { pinHash: d.settings?.pinHash || null, notifications: Boolean(d.settings?.notifications) },
+  };
+}
+
+function loadState() {
+  try {
+    const text = localStorage.getItem(STORE_KEY);
+    if (!text) return freshState();
+    try {
+      return normalize(JSON.parse(text));
+    } catch (err) {
+      // Keep unreadable data as a backup rather than silently discarding it.
+      localStorage.setItem(`${STORE_KEY}.backup`, text);
+      console.warn('Saved data could not be read; a backup was kept.', err);
+      return freshState();
+    }
+  } catch (err) {
+    console.warn('Local storage is unavailable.', err);
+    return freshState();
+  }
+}
+
+let state = loadState();
+
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  } catch (err) {
+    console.error(err);
+    toast('This browser isn’t letting me save. Check your storage settings.');
+  }
+}
+
+/* UI-only state. Never saved. */
+const ui = {
+  medDate: today(),
+  cal: { y: new Date().getFullYear(), m: new Date().getMonth() },
+  editMedId: null,
+  editCycleId: null,
+  editReminderId: null,
+};
+
+/* =========================================================
+   13. SHARED UI HELPERS: toast, names, forms, errors, focus
+   ========================================================= */
+let toastTimer;
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+const personName = (p) => state.people[p]?.name || 'Unassigned';
+const whoLabel = (w) => (w === 'both' ? `${state.people.a.name} & ${state.people.b.name}` : personName(w));
+
+/** Sets a form control's value by its name attribute. */
+function setField(form, key, value) {
+  const el = form.querySelector(`[name="${key}"]`);
+  if (!el) return;
+  if (el.type === 'checkbox') el.checked = Boolean(value);
+  else el.value = value ?? '';
+}
+
+function clearErrors(form) {
+  $$('[data-err]', form).forEach((el) => { el.hidden = true; el.textContent = ''; });
+  $$('[aria-invalid]', form).forEach((el) => el.removeAttribute('aria-invalid'));
+}
+
+/** Shows an inline error beside a field, marks it invalid and focuses it. */
+function setError(form, key, message) {
+  clearErrors(form);
+  const err = form.querySelector(`[data-err="${key}"]`);
+  const field = form.querySelector(`[name="${key}"]`);
+  if (err) {
+    err.textContent = message;
+    err.hidden = false;
+    if (!err.id) err.id = `err-${form.id}-${key}`;
+  }
+  if (field) {
+    field.setAttribute('aria-invalid', 'true');
+    if (err) field.setAttribute('aria-describedby', err.id);
+    field.focus();
+  }
+  return false;
+}
+
+function scrollToEl(el) {
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+}
+
+/** Restores focus to a rebuilt control after a re-render. */
+function refocus(selector) {
+  const scope = $('.view:not([hidden])') || document;
+  const el = scope.querySelector(selector);
+  if (el) el.focus({ preventScroll: true });
+}
+
+function fillNames() {
+  $$('[data-name]').forEach((el) => { el.textContent = personName(el.dataset.name); });
+}
+
+function syncNameInputs() {
+  $('#name-a').value = state.people.a.name;
+  $('#name-b').value = state.people.b.name;
+}
+
+function show(view, { focus = false } = {}) {
+  const target = VIEWS.includes(view) ? view : 'home';
+  for (const v of VIEWS) $(`#view-${v}`).hidden = v !== target;
+  $$('[data-nav]').forEach((btn) => {
+    if (btn.dataset.nav === target) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+  try { history.replaceState(null, '', `#${target}`); } catch (err) { /* some file:// contexts block this; harmless */ }
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  if (focus) $(`#view-${target} h2`).focus({ preventScroll: true });
+}
+
+/* =========================================================
+   14. MEDICINE: schedule, dose logs, streaks, form
+   ========================================================= */
+const personsFor = (med) => (med.who === 'both' ? PERSONS : [med.who]);
+const doseKey = (d) => `${d.med.id}|${d.person}|${d.date}|${d.time}`;
+
+function logFor(medId, person, date, time) {
+  return state.logs.find((l) => l.medId === medId && l.person === person && l.date === date && l.time === time) || null;
+}
+
+/** Every dose scheduled on a given date, with its log entry if it was taken. */
+function dosesOn(date) {
+  const items = [];
+  for (const med of state.meds) {
+    if (!med.active || med.startDate > date) continue;
+    for (const person of personsFor(med)) {
+      for (const time of med.times) {
+        // Doses earlier than the moment the medicine was added don't count on that day.
+        if (med.startDate === date && time < med.startTime) continue;
+        items.push({ med, person, date, time, log: logFor(med.id, person, date, time) });
+      }
+    }
+  }
+  return items.sort((x, y) => cmp(x.time, y.time) || cmp(x.person, y.person));
+}
+
+/** A dose is missed once its time has passed without a log. */
+const isMissed = (d) => !d.log && (d.date < today() || (d.date === today() && d.time < hm()));
+
+function toggleDose(key) {
+  const [medId, person, date, time] = key.split('|');
+  const med = state.meds.find((m) => m.id === medId);
+  if (!med) return;
+  const existing = logFor(medId, person, date, time);
+  if (existing) {
+    state.logs = state.logs.filter((l) => l !== existing);
+    toast(`${med.name} unmarked`);
+  } else {
+    state.logs.push({ id: uid(), medId, person, date, time, takenAt: new Date().toISOString() });
+    toast(`${med.name} marked taken`);
+  }
+  save();
+  renderAll();
+  refocus(`[data-dose-key="${key}"]`);
+}
+
+/** Consecutive fully-taken days, counting back from today. Today can still be completed, so it never breaks the streak. */
+function streak(person) {
+  const firsts = state.meds.filter((m) => personsFor(m).includes(person)).map((m) => m.startDate).sort(cmp);
+  if (!firsts.length) return 0;
+  const first = firsts[0];
+  const t = today();
+  let count = 0;
+  let day = t;
+  for (let i = 0; i < 400 && day >= first; i++, day = addDays(day, -1)) {
+    const items = dosesOn(day).filter((d) => d.person === person);
+    if (!items.length) continue;
+    if (items.every((d) => d.log)) count++;
+    else if (day !== t) break;
+  }
+  return count;
+}
+const streakText = (p) => { const n = streak(p); return n ? `${n}-day streak` : 'No streak yet'; };
+
+function toggleMed(id) {
+  const med = state.meds.find((m) => m.id === id);
+  if (!med) return;
+  med.active = !med.active;
+  save();
+  renderAll();
+  toast(med.active ? `${med.name} resumed` : `${med.name} paused`);
+  refocus(`[data-action="toggle-med"][data-id="${id}"]`);
+}
+
+async function deleteMed(id) {
+  const med = state.meds.find((m) => m.id === id);
+  if (!med) return;
+  const ok = await confirmAction({
+    title: 'Delete this medicine?',
+    message: `${med.name} and its history will be removed from this device.`,
+    confirmLabel: 'Delete',
+    danger: true,
+  });
+  if (!ok) return;
+  state.meds = state.meds.filter((m) => m.id !== id);
+  state.logs = state.logs.filter((l) => l.medId !== id);
+  if (ui.editMedId === id) resetMedForm();
+  save();
+  renderAll();
+  toast('Medicine deleted');
+}
+
+function renumberTimes() {
+  $$('#med-times input[name="time"]').forEach((el, i) => el.setAttribute('aria-label', `Time ${i + 1}`));
+}
+
+function addTimeRow(value = '') {
+  const row = document.createElement('div');
+  row.className = 'time-row';
+  row.innerHTML = `<input type="time" name="time" value="${esc(value)}" required>
+    <button class="btn ghost small" type="button" data-action="remove-time">Remove<span class="sr"> this time</span></button>`;
+  $('#med-times').append(row);
+  renumberTimes();
+  return row.querySelector('input');
+}
+
+function resetMedForm() {
+  const form = $('#med-form');
+  form.reset();
+  ui.editMedId = null;
+  $('#med-times').innerHTML = '';
+  addTimeRow('08:00');
+  $('#med-form-title').textContent = 'Add a medicine';
+  $('#med-submit').textContent = 'Add medicine';
+  $('#med-cancel').hidden = true;
+  clearErrors(form);
+}
+
+function fillMedForm(id) {
+  const med = state.meds.find((m) => m.id === id);
+  if (!med) return;
+  const form = $('#med-form');
+  ui.editMedId = id;
+  setField(form, 'name', med.name);
+  setField(form, 'dose', med.dose);
+  setField(form, 'who', med.who);
+  setField(form, 'notes', med.notes);
+  $('#med-times').innerHTML = '';
+  med.times.forEach((t) => addTimeRow(t));
+  $('#med-form-title').textContent = 'Edit medicine';
+  $('#med-submit').textContent = 'Save changes';
+  $('#med-cancel').hidden = false;
+  clearErrors(form);
+  scrollToEl(form);
+  $('#med-name').focus({ preventScroll: true });
+}
+
+function saveMed(form) {
+  clearErrors(form);
+  const fd = new FormData(form);
+  const v = (k) => String(fd.get(k) ?? '').trim();
+  const name = v('name').slice(0, 80);
+  const dose = v('dose').slice(0, 40);
+  const who = v('who');
+  const notes = v('notes').slice(0, 300);
+  const times = [...new Set(fd.getAll('time').map((x) => String(x).trim()).filter(Boolean))].sort(cmp);
+
+  if (!name) return setError(form, 'name', 'Give the medicine a name.');
+  if (!['a', 'b', 'both'].includes(who)) return setError(form, 'who', 'Choose who takes it.');
+  if (!times.length) return setError(form, 'time', 'Add at least one time of day.');
+  if (!times.every((t) => isTime(t))) return setError(form, 'time', 'Use a valid time, such as 08:00.');
+
+  if (ui.editMedId) {
+    const med = state.meds.find((m) => m.id === ui.editMedId);
+    if (med) Object.assign(med, { name, dose, who, times, notes });
+  } else {
+    const now = new Date();
+    state.meds.push({
+      id: uid(), name, dose, who, times, notes, active: true,
+      startDate: ymd(now), startTime: hm(now), createdAt: now.toISOString(),
+    });
+  }
+  save();
+  resetMedForm();
+  renderAll();
+  toast('Medicine saved');
+}
+
+/* =========================================================
+   15. CYCLE: estimates, calendar, period log
+   ========================================================= */
+/** Estimates from the logged starts: average gap, typical length, next predicted start. */
+function cycleStats() {
+  const t = today();
+  const starts = [...new Set(state.cycles.map((c) => c.start))].sort(cmp);
+
+  const gaps = [];
+  for (let i = 1; i < starts.length; i++) {
+    const n = diffDays(starts[i - 1], starts[i]);
+    if (n >= 15 && n <= 90) gaps.push(n);   // very short or long gaps are treated as likely typos
+  }
+  const recent = gaps.slice(-6);
+  const usingDefault = recent.length < 2;
+  const avg = usingDefault ? DEFAULT_CYCLE : Math.round(recent.reduce((s, n) => s + n, 0) / recent.length);
+
+  const lengths = state.cycles
+    .filter((c) => c.end)
+    .map((c) => diffDays(c.start, c.end) + 1)
+    .filter((n) => n >= 1 && n <= 15)
+    .slice(-6);
+  const periodLen = lengths.length ? Math.round(lengths.reduce((s, n) => s + n, 0) / lengths.length) : DEFAULT_PERIOD;
+
+  const last = starts.length ? starts[starts.length - 1] : null;
+  let next = null;
+  if (last) {
+    next = addDays(last, avg);
+    while (next < t) next = addDays(next, avg);   // roll an overdue estimate forward
+  }
+  return { last, avg, usingDefault, periodLen, next, daysUntil: next ? diffDays(t, next) : null };
+}
+
+function shiftMonth(n) {
+  ui.cal.m += n;
+  while (ui.cal.m < 0) { ui.cal.m += 12; ui.cal.y -= 1; }
+  while (ui.cal.m > 11) { ui.cal.m -= 12; ui.cal.y += 1; }
+}
+
+function renderCalendar(s) {
+  const { y, m } = ui.cal;
+  const t = today();
+  $('#cal-title').textContent = new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+  // Logged period days. Open periods are capped so a forgotten end date can't shade the whole calendar.
+  const periodDays = new Set();
+  for (const c of state.cycles) {
+    let end = c.end || (c.start <= t ? t : c.start);
+    if (!c.end) {
+      const cap = addDays(c.start, MAX_OPEN_PERIOD - 1);
+      if (end > cap) end = cap;
+    }
+    if (end < c.start) end = c.start;
+    for (let d = c.start; d <= end; d = addDays(d, 1)) periodDays.add(d);
+  }
+
+  // Predicted period days from the next estimated start.
+  const predicted = new Set();
+  if (s.next) for (let i = 0; i < s.periodLen; i++) predicted.add(addDays(s.next, i));
+
+  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + i).toLocaleDateString(undefined, { weekday: 'short' }));
+  $('#cal-days').innerHTML = weekdays.map((w) => `<th scope="col">${esc(w)}</th>`).join('');
+
+  const first = new Date(y, m, 1).getDay();
+  const count = new Date(y, m + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < first; i++) cells.push('<td class="empty" aria-hidden="true"></td>');
+  for (let day = 1; day <= count; day++) {
+    const iso = `${y}-${pad(m + 1)}-${pad(day)}`;
+    const isPeriod = periodDays.has(iso);
+    const isPredicted = !isPeriod && predicted.has(iso);
+    const classes = [isPeriod ? 'period' : isPredicted ? 'predicted' : '', iso === t ? 'today' : ''].filter(Boolean);
+    const label = [
+      fmtLong(iso),
+      isPeriod ? 'logged period' : isPredicted ? 'predicted period, estimate' : '',
+      iso === t ? 'today' : '',
+    ].filter(Boolean).join(', ');
+    cells.push(`<td class="${classes.join(' ')}" aria-label="${esc(label)}">${day}</td>`);
+  }
+  while (cells.length % 7) cells.push('<td class="empty" aria-hidden="true"></td>');
+  const rows = [];
+  for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
+  $('#cal-body').innerHTML = rows.join('');
+}
+
+function renderCycleSummary(s) {
+  const until = s.daysUntil === null ? 'Log a start date'
+    : s.daysUntil === 0 ? 'Today'
+    : s.daysUntil === 1 ? 'Tomorrow'
+    : `${s.daysUntil} days`;
+  $('#cycle-summary').innerHTML = `
+    <dl class="stats">
+      <div><dt>Last period started</dt><dd>${s.last ? fmtFull(s.last) : 'Not logged'}</dd></div>
+      <div><dt>Average cycle</dt><dd>${s.avg} days${s.usingDefault ? ' <span class="hint">(default)</span>' : ''}</dd></div>
+      <div><dt>Next predicted start</dt><dd>${s.next ? fmtFull(s.next) : '—'}</dd></div>
+      <div><dt>Days until</dt><dd>${until}</dd></div>
+    </dl>
+    <p class="hint disclaimer">Predictions are estimates based on the dates you log. They are not medical advice. Talk with a clinician about anything you notice.</p>`;
+}
+
+function renderCycleList() {
+  const el = $('#cycle-list');
+  if (!state.cycles.length) {
+    el.innerHTML = '<p class="empty">Nothing here yet. Log your first period start date above.</p>';
+    return;
+  }
+  const rows = [...state.cycles].sort((a, b) => cmp(b.start, a.start)).map((c) => {
+    const range = `${fmtFull(c.start)} – ${c.end ? fmtFull(c.end) : 'ongoing'}`;
+    const length = c.end ? plural(diffDays(c.start, c.end) + 1, 'day') : 'open';
+    const flow = c.flow ? ` · ${c.flow} flow` : '';
+    return `
+      <li>
+        <div>
+          <strong>${esc(range)}</strong>
+          <p class="meta">${esc(length)}${esc(flow)}</p>
+          ${c.notes ? `<p class="note">${esc(c.notes)}</p>` : ''}
+        </div>
+        <div class="actions">
+          <button class="btn ghost small" type="button" data-action="edit-cycle" data-id="${c.id}">Edit<span class="sr"> period from ${esc(fmtFull(c.start))}</span></button>
+          <button class="btn ghost small" type="button" data-action="delete-cycle" data-id="${c.id}">Delete<span class="sr"> period from ${esc(fmtFull(c.start))}</span></button>
+        </div>
+      </li>`;
+  }).join('');
+  el.innerHTML = `<ul class="hist">${rows}</ul>`;
+}
+
+function resetCycleForm() {
+  const form = $('#cycle-form');
+  form.reset();
+  setField(form, 'start', today());
+  $('[name="end"]', form).min = '';
+  ui.editCycleId = null;
+  $('#cycle-form-title').textContent = 'Log a period';
+  $('#cy-submit').textContent = 'Save period';
+  $('#cy-cancel').hidden = true;
+  clearErrors(form);
+}
+
+function fillCycleForm(id) {
+  const c = state.cycles.find((x) => x.id === id);
+  if (!c) return;
+  const form = $('#cycle-form');
+  ui.editCycleId = id;
+  setField(form, 'start', c.start);
+  setField(form, 'end', c.end);
+  setField(form, 'flow', c.flow);
+  setField(form, 'notes', c.notes);
+  $('[name="end"]', form).min = c.start;
+  $('#cycle-form-title').textContent = 'Edit period';
+  $('#cy-submit').textContent = 'Update period';
+  $('#cy-cancel').hidden = false;
+  clearErrors(form);
+  scrollToEl(form);
+  $('#cy-start').focus({ preventScroll: true });
+}
+
+function saveCycle(form) {
+  clearErrors(form);
+  const fd = new FormData(form);
+  const start = String(fd.get('start') || '');
+  const end = String(fd.get('end') || '');
+  const flow = String(fd.get('flow') || '');
+  const notes = String(fd.get('notes') || '').trim().slice(0, 300);
+
+  if (!start) return setError(form, 'start', 'Choose the first day of the period.');
+  if (end && end < start) return setError(form, 'end', 'The end date can’t come before the start date.');
+  if (state.cycles.some((c) => c.start === start && c.id !== ui.editCycleId)) {
+    return setError(form, 'start', 'A period starting that day is already logged.');
+  }
+
+  const data = { start, end: end || null, flow, notes };
+  if (ui.editCycleId) {
+    const c = state.cycles.find((x) => x.id === ui.editCycleId);
+    if (c) Object.assign(c, data);
+  } else {
+    state.cycles.push({ id: uid(), ...data, createdAt: new Date().toISOString() });
+  }
+  save();
+  resetCycleForm();
+  renderAll();
+  toast('Period saved');
+}
+
+function endOpenPeriod() {
+  const t = today();
+  const open = state.cycles
+    .filter((c) => !c.end && c.start <= t)
+    .sort((a, b) => cmp(b.start, a.start))[0];
+  if (!open) return toast('No open period to end. Log a start date first.');
+  open.end = t;
+  save();
+  renderAll();
+  toast('Period end logged for today');
+}
+
+async function deleteCycle(id) {
+  const c = state.cycles.find((x) => x.id === id);
+  if (!c) return;
+  const ok = await confirmAction({
+    title: 'Delete this period?',
+    message: `The period from ${fmtFull(c.start)} will be removed. Predictions will update.`,
+    confirmLabel: 'Delete',
+    danger: true,
+  });
+  if (!ok) return;
+  state.cycles = state.cycles.filter((x) => x.id !== id);
+  if (ui.editCycleId === id) resetCycleForm();
+  save();
+  renderAll();
+  toast('Period deleted');
+}
+
+/* =========================================================
+   16. REMINDERS: shared list, pinning, form
+   ========================================================= */
+const reminderWhen = (r) => (r.date ? `${fmtDate(r.date)}${r.time ? ` · ${fmtTime(r.time)}` : ''}` : 'No date');
+
+/** Open items first (dated ones by time, undated last), then completed items. */
+function sortedReminders() {
+  const key = (r) => (r.date ? `${r.date} ${r.time || '99:99'}` : '9999-12-31 99:99');
+  const open = state.reminders
+    .filter((r) => !r.done)
+    .sort((a, b) => cmp(key(a), key(b)) || cmp(a.createdAt || '', b.createdAt || ''));
+  const done = state.reminders
+    .filter((r) => r.done)
+    .sort((a, b) => cmp(b.doneAt || '', a.doneAt || ''));
+  return [...open, ...done];
+}
+
+function reminderItem(r) {
+  const overdue = !r.done && r.date && r.date < today();
+  return `
+    <li class="rem${r.done ? ' done' : ''}">
+      <label class="rem-check"><input type="checkbox" data-check="${r.id}" aria-labelledby="rem-text-${r.id}" ${r.done ? 'checked' : ''}></label>
+      <div class="rem-body">
+        <p class="rem-text" id="rem-text-${r.id}">${esc(r.text)}</p>
+        <p class="meta">${esc(reminderWhen(r))} · For ${esc(whoLabel(r.assignee))}
+          ${r.tag ? ` · <span class="tag">${esc(r.tag)}</span>` : ''}
+          ${r.pinned ? ' · <span class="tag">Pinned</span>' : ''}
+          ${overdue ? ' · <span class="overdue-tag">Overdue</span>' : ''}</p>
+      </div>
+      <div class="rem-actions">
+        <button class="btn ghost small" type="button" data-action="pin-reminder" data-id="${r.id}" aria-pressed="${r.pinned ? 'true' : 'false'}">Pin to Home</button>
+        <button class="btn ghost small" type="button" data-action="edit-reminder" data-id="${r.id}">Edit</button>
+        <button class="btn ghost small" type="button" data-action="delete-reminder" data-id="${r.id}">Delete</button>
+      </div>
+    </li>`;
+}
+
+function resetReminderForm() {
+  const form = $('#reminder-form');
+  form.reset();
+  ui.editReminderId = null;
+  $('#rem-form-title').textContent = 'Add a reminder';
+  $('#rem-submit').textContent = 'Add reminder';
+  $('#rem-cancel').hidden = true;
+  clearErrors(form);
+}
+
+function fillReminderForm(id) {
+  const r = state.reminders.find((x) => x.id === id);
+  if (!r) return;
+  const form = $('#reminder-form');
+  ui.editReminderId = id;
+  setField(form, 'text', r.text);
+  setField(form, 'date', r.date);
+  setField(form, 'time', r.time);
+  setField(form, 'assignee', r.assignee);
+  setField(form, 'tag', r.tag);
+  setField(form, 'pinned', r.pinned);
+  $('#rem-form-title').textContent = 'Edit reminder';
+  $('#rem-submit').textContent = 'Save changes';
+  $('#rem-cancel').hidden = false;
+  clearErrors(form);
+  scrollToEl(form);
+  $('#rm-text').focus({ preventScroll: true });
+}
+
+function saveReminder(form) {
+  clearErrors(form);
+  const fd = new FormData(form);
+  const text = String(fd.get('text') || '').trim().slice(0, 200);
+  const date = String(fd.get('date') || '');
+  const time = String(fd.get('time') || '');
+  const assignee = String(fd.get('assignee') || 'both');
+  const tag = String(fd.get('tag') || '').trim().slice(0, 24);
+  const pinned = fd.has('pinned');
+
+  if (!text) return setError(form, 'text', 'Write what needs remembering.');
+  if (time && !date) return setError(form, 'time', 'Add a date to go with this time.');
+  if (time && !isTime(time)) return setError(form, 'time', 'Use a valid time.');
+
+  const data = { text, date, time, assignee: ['a', 'b', 'both'].includes(assignee) ? assignee : 'both', tag, pinned };
+  if (ui.editReminderId) {
+    const r = state.reminders.find((x) => x.id === ui.editReminderId);
+    if (r) Object.assign(r, data);
+  } else {
+    state.reminders.push({ id: uid(), ...data, done: false, doneAt: null, createdAt: new Date().toISOString() });
+  }
+  save();
+  resetReminderForm();
+  renderAll();
+  toast('Reminder saved');
+}
+
+function toggleReminder(id) {
+  const r = state.reminders.find((x) => x.id === id);
+  if (!r) return;
+  r.done = !r.done;
+  r.doneAt = r.done ? new Date().toISOString() : null;
+  save();
+  renderAll();
+  toast(r.done ? 'Marked done' : 'Marked open');
+  refocus(`[data-check="${id}"]`);
+}
+
+function togglePin(id) {
+  const r = state.reminders.find((x) => x.id === id);
+  if (!r) return;
+  r.pinned = !r.pinned;
+  save();
+  renderAll();
+  toast(r.pinned ? 'Pinned to Home' : 'Unpinned');
+  refocus(`[data-action="pin-reminder"][data-id="${id}"]`);
+}
+
+async function deleteReminder(id) {
+  const r = state.reminders.find((x) => x.id === id);
+  if (!r) return;
+  const ok = await confirmAction({
+    title: 'Delete this reminder?',
+    message: `“${r.text}” will be removed for both of you.`,
+    confirmLabel: 'Delete',
+    danger: true,
+  });
+  if (!ok) return;
+  state.reminders = state.reminders.filter((x) => x.id !== id);
+  if (ui.editReminderId === id) resetReminderForm();
+  save();
+  renderAll();
+  toast('Reminder deleted');
+}
+
+/* =========================================================
+   17. RENDERING
+   Forms are static markup and are never re-rendered, so typed
+   text survives. Only lists and summaries are rebuilt.
+   ========================================================= */
+function renderAll() {
+  renderHome();
+  renderChecklist();
+  renderMedList();
+  renderHistory();
+  renderCycle();
+  renderReminders();
+  renderSettings();
+}
+
+function renderHome() {
+  const t = today();
+  const h = new Date().getHours();
+  const part = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+  $('#greet').textContent = `Good ${part}, ${state.people.a.name} & ${state.people.b.name}`;
+  $('#today-date').textContent = fmtLong(t);
+
+  // Pinned reminders sit at the top of Home.
+  const pinned = sortedReminders().filter((r) => r.pinned && !r.done);
+  const pinnedCard = pinned.length ? `
+    <section class="card" aria-labelledby="home-pinned">
+      <div class="card-head"><h3 id="home-pinned">Pinned</h3></div>
+      <ul class="hist">${pinned.map((r) => `
+        <li>
+          <div><strong>${esc(r.text)}</strong><p class="meta">${esc(reminderWhen(r))} · For ${esc(whoLabel(r.assignee))}</p></div>
+          <button class="btn ghost small" type="button" data-action="done-reminder" data-id="${r.id}">Mark done</button>
+        </li>`).join('')}
+      </ul>
+    </section>` : '';
+
+  // One card per person: what is still due today, plus their streak.
+  const doses = dosesOn(t);
+  const personCards = PERSONS.map((p) => {
+    const mine = doses.filter((d) => d.person === p);
+    const left = mine.filter((d) => !d.log);
+    let body;
+    if (!state.meds.length) body = '<p class="empty">Nothing here yet. Add your first medicine.</p>';
+    else if (!mine.length) body = '<p class="muted">No medicines scheduled today.</p>';
+    else if (!left.length) body = '<p class="done-msg">All of today’s medicines are marked taken.</p>';
+    else body = `
+      <p class="meta">${plural(left.length, 'medicine')} still to take today</p>
+      <ul class="hist">${left.map((d) => `
+        <li>
+          <div><strong>${esc(d.med.name)}</strong>${d.med.dose ? ` <span class="meta">${esc(d.med.dose)}</span>` : ''}<p class="dose-time">${fmtTime(d.time)}</p></div>
+          <button class="btn small" type="button" data-action="toggle-dose" data-dose-key="${doseKey(d)}">Mark taken<span class="sr"> ${esc(d.med.name)} at ${fmtTime(d.time)} for ${esc(personName(p))}</span></button>
+        </li>`).join('')}
+      </ul>`;
+    return `
+      <section class="card" aria-labelledby="home-${p}">
+        <div class="card-head">
+          <h3 id="home-${p}">${esc(personName(p))}</h3>
+          <span class="chip">${streakText(p)}</span>
+        </div>
+        ${body}
+      </section>`;
+  });
+
+  // Cycle card: days until the next estimated start.
+  const s = cycleStats();
+  const cycleLine = !s.next ? 'Log your first period to see a prediction.'
+    : s.daysUntil === 0 ? 'Predicted to start today'
+    : s.daysUntil === 1 ? 'Predicted to start tomorrow'
+    : `<span class="big">${s.daysUntil}</span> days until the next predicted start`;
+  const cycleCard = `
+    <section class="card" aria-labelledby="home-cycle">
+      <div class="card-head"><h3 id="home-cycle">Cycle</h3></div>
+      <p>${cycleLine}</p>
+      ${s.next ? `<p class="meta">Estimate for ${esc(fmtFull(s.next))}</p>` : ''}
+    </section>`;
+
+  // Reminders due today (including any overdue ones).
+  const due = sortedReminders().filter((r) => !r.done && r.date && r.date <= t);
+  const dueCard = `
+    <section class="card" aria-labelledby="home-due">
+      <div class="card-head"><h3 id="home-due">Due today</h3></div>
+      ${due.length ? `<ul class="hist">${due.map((r) => `
+        <li>
+          <div><strong>${esc(r.text)}</strong><p class="meta">${esc(reminderWhen(r))}${r.date < t ? ' · <span class="overdue-tag">Overdue</span>' : ''}</p></div>
+          <button class="btn ghost small" type="button" data-action="done-reminder" data-id="${r.id}">Mark done</button>
+        </li>`).join('')}</ul>`
+        : '<p class="muted">Nothing due today. Enjoy the quiet.</p>'}
+    </section>`;
+
+  $('#home-body').innerHTML = `
+    ${pinnedCard}
+    <div class="grid-2">${personCards.join('')}</div>
+    <div class="grid-2">${cycleCard}${dueCard}</div>
+    <div class="beads" aria-hidden="true"></div>`;
+}
+
+function doseRow(d) {
+  const missed = isMissed(d);
+  const status = d.log ? `Taken ${fmtStamp(d.log.takenAt)}`
+    : missed ? (d.date === today() ? 'Overdue' : 'Missed')
+    : 'Due';
+  return `
+    <label class="dose${missed ? ' missed' : ''}">
+      <input type="checkbox" data-dose-key="${doseKey(d)}" ${d.log ? 'checked' : ''}>
+      <span class="dose-text">
+        <strong>${esc(d.med.name)}</strong>
+        ${d.med.dose ? `<span class="meta">${esc(d.med.dose)}</span>` : ''}
+        <span class="dose-time">${fmtTime(d.time)}</span>
+        <span class="dose-stamp">${status}</span>
+      </span>
+    </label>`;
+}
+
+function renderChecklist() {
+  const date = ui.medDate;
+  const doses = dosesOn(date);
+  const label = date === today() ? 'today' : fmtLong(date);
+  $('#med-checklist').innerHTML = PERSONS.map((p) => {
+    const mine = doses.filter((d) => d.person === p);
+    const taken = mine.filter((d) => d.log).length;
+    let body;
+    if (!state.meds.length) body = '<p class="empty">Nothing here yet. Add your first medicine.</p>';
+    else if (!mine.length) body = `<p class="muted">No doses for ${esc(personName(p))} ${esc(label)}.</p>`;
+    else body = `<div class="dose-list">${mine.map(doseRow).join('')}</div>`;
+    return `
+      <section class="card" aria-labelledby="chk-${p}">
+        <div class="card-head">
+          <h3 id="chk-${p}">${esc(personName(p))}</h3>
+          <span class="chip">${streakText(p)}</span>
+        </div>
+        <p class="meta">${taken} of ${mine.length} taken ${esc(label)}</p>
+        ${body}
+      </section>`;
+  }).join('');
+}
+
+function renderMedList() {
+  const el = $('#med-list');
+  if (!state.meds.length) {
+    el.innerHTML = '<p class="empty">Nothing here yet. Add your first medicine.</p>';
+    return;
+  }
+  el.innerHTML = [...state.meds]
+    .sort((a, b) => cmp(a.name.toLowerCase(), b.name.toLowerCase()))
+    .map((m) => `
+      <article class="med" aria-labelledby="medname-${m.id}">
+        <h4 id="medname-${m.id}">${esc(m.name)}${m.dose ? ` <span class="tag">${esc(m.dose)}</span>` : ''}${m.active ? '' : ' <span class="tag">Paused</span>'}</h4>
+        <p class="meta">For ${esc(whoLabel(m.who))} · ${m.times.map((t) => fmtTime(t)).join(' · ')}</p>
+        ${m.notes ? `<p class="note">${esc(m.notes)}</p>` : ''}
+        <div class="actions">
+          <button class="btn ghost small" type="button" data-action="edit-med" data-id="${m.id}">Edit<span class="sr"> ${esc(m.name)}</span></button>
+          <button class="btn ghost small" type="button" data-action="toggle-med" data-id="${m.id}">${m.active ? 'Pause' : 'Resume'}<span class="sr"> ${esc(m.name)}</span></button>
+          <button class="btn ghost small" type="button" data-action="delete-med" data-id="${m.id}">Delete<span class="sr"> ${esc(m.name)}</span></button>
+        </div>
+      </article>`).join('');
+}
+
+function renderHistory() {
+  const t = today();
+  const blocks = [];
+  for (let i = 0; i < 14; i++) {
+    const day = addDays(t, -i);
+    // Past days show taken and missed doses. Today shows only what has been taken so far.
+    const items = dosesOn(day).filter((d) => d.log || day < t);
+    if (!items.length) continue;
+    const taken = items.filter((d) => d.log).length;
+    blocks.push(`
+      <h4 class="hist-day">${esc(fmtDate(day, { weekday: 'short', month: 'short', day: 'numeric' }))}${day === t ? ' (today)' : ''}
+        <span class="meta">${taken} of ${items.length} taken</span></h4>
+      <ul class="hist">${items.map((d) => `
+        <li class="${d.log ? '' : 'missed'}">
+          <span>${esc(d.med.name)}${d.med.dose ? ` ${esc(d.med.dose)}` : ''} · ${esc(personName(d.person))} · ${fmtTime(d.time)}</span>
+          <span>${d.log ? `Taken ${esc(fmtStamp(d.log.takenAt))}` : 'Missed'}</span>
+        </li>`).join('')}
+      </ul>`);
+  }
+  $('#med-history').innerHTML = blocks.length
+    ? blocks.join('')
+    : '<p class="empty">Nothing to show yet. Taken and missed doses will appear here day by day.</p>';
+}
+
+function renderCycle() {
+  const s = cycleStats();
+  renderCycleSummary(s);
+  renderCalendar(s);
+  renderCycleList();
+}
+
+function renderReminders() {
+  const list = sortedReminders();
+  $('#rem-list').innerHTML = list.length
+    ? `<ul class="plain">${list.map(reminderItem).join('')}</ul>`
+    : '<p class="empty">Nothing here yet. Add a shared reminder for you both.</p>';
+}
+
+function renderSettings() {
+  const hasPin = Boolean(state.settings.pinHash);
+  $('#pin-status').textContent = hasPin
+    ? 'A PIN is set. The app locks when you return after two minutes away.'
+    : 'No PIN is set. Anyone with access to this device can open the app.';
+  $('#pin-current-wrap').hidden = !hasPin;
+  $('#pin-submit').textContent = hasPin ? 'Change PIN' : 'Set PIN';
+  $('#lock-now').hidden = !hasPin;
+  $('#remove-pin').hidden = !hasPin;
+
+  const supported = 'Notification' in window;
+  const granted = supported && Notification.permission === 'granted';
+  const on = state.settings.notifications && granted;
+  $('#notify-status').textContent = !supported
+    ? 'This browser doesn’t support notifications.'
+    : `Status: ${on ? 'on' : 'off'}${state.settings.notifications && !granted ? ' (permission not granted)' : ''}`;
+  $('#notify-btn').disabled = !supported;
+  $('#notify-btn').textContent = state.settings.notifications ? 'Turn off notifications' : 'Turn on notifications';
+
+  $('#data-summary').textContent = `${plural(state.meds.length, 'medicine')}, ${plural(state.cycles.length, 'period record')} and ${plural(state.reminders.length, 'reminder')} stored on this device.`;
+}
+
+/* =========================================================
+   18. PIN LOCK
+   A convenience lock, not encryption. The data itself stays
+   readable to anyone who can inspect this browser's storage.
+   ========================================================= */
+const hasSubtle = Boolean(window.crypto && window.crypto.subtle);
+
+/** Uses SHA-256 where available, otherwise a simple hash. The method is stored with the hash. */
+async function hashPin(pin, method = hasSubtle ? 'sha256' : 'djb2') {
+  const bytes = new TextEncoder().encode(`our-almanac|${pin}`);
+  if (method === 'sha256' && hasSubtle) {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return `sha256:${[...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+  }
+  let h = 5381;
+  for (const b of bytes) h = (h * 33 + b) >>> 0;
+  return `djb2:${h.toString(16)}`;
+}
+
+async function verifyPin(pin) {
+  const stored = state.settings.pinHash;
+  if (!stored) return true;
+  const method = stored.split(':')[0];
+  return (await hashPin(pin, method)) === stored;
+}
+
+async function savePin(form) {
+  clearErrors(form);
+  const fd = new FormData(form);
+  const current = String(fd.get('current') || '');
+  const pin = String(fd.get('pin') || '');
+  const confirm = String(fd.get('confirm') || '');
+
+  if (state.settings.pinHash && !(await verifyPin(current))) return setError(form, 'current', 'That isn’t the current PIN.');
+  if (!/^\d{4}$/.test(pin)) return setError(form, 'pin', 'Use exactly four digits.');
+  if (pin !== confirm) return setError(form, 'confirm', 'The two PINs don’t match.');
+
+  state.settings.pinHash = await hashPin(pin);
+  save();
+  form.reset();
+  renderAll();
+  toast('PIN saved');
+}
+
+async function removePin() {
+  if (!state.settings.pinHash) return;
+  const form = $('#pin-form');
+  const current = String(new FormData(form).get('current') || '');
+  if (!(await verifyPin(current))) return setError(form, 'current', 'Enter the current PIN to remove it.');
+  state.settings.pinHash = null;
+  save();
+  form.reset();
+  renderAll();
+  toast('PIN removed');
+}
+
+function setLocked(on) {
+  const locked = on && Boolean(state.settings.pinHash);
+  $('#lock').hidden = !locked;
+  $('#app').inert = locked;
+  if (locked) {
+    const form = $('#unlock-form');
+    form.reset();
+    clearErrors(form);
+    setTimeout(() => $('#unlock-input').focus(), 30);
+  }
+}
+
+async function unlock(form) {
+  clearErrors(form);
+  const pin = String(new FormData(form).get('pin') || '');
+  if (!(await verifyPin(pin))) return setError(form, 'pin', 'That PIN doesn’t match. Try again.');
+  form.reset();
+  setLocked(false);
+  toast('Welcome back');
+}
+
+async function forgotPin() {
+  const ok = await confirmAction({
+    title: 'Erase everything?',
+    message: 'The only way past a forgotten PIN is to erase this device’s data. If you have an export, you can import it afterwards.',
+    confirmLabel: 'Erase data',
+    phrase: 'ERASE',
+    danger: true,
+  });
+  if (ok) wipeAll('All data erased.');
+}
+
+let hiddenAt = 0;
+function onVisibility() {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > LOCK_AFTER_MS && state.settings.pinHash) setLocked(true);
+  hiddenAt = 0;
+}
+
+/* =========================================================
+   19. NOTIFICATIONS
+   Fires only while the app is open, once per medicine slot or
+   reminder time, checked every 20 seconds.
+   ========================================================= */
+const fired = new Set();
+
+async function toggleNotify() {
+  if (!('Notification' in window)) return toast('This browser doesn’t support notifications.');
+  if (state.settings.notifications) {
+    state.settings.notifications = false;
+    save();
+    renderAll();
+    return toast('Notifications turned off');
+  }
+  const permission = Notification.permission === 'default'
+    ? await Notification.requestPermission()
+    : Notification.permission;
+  if (permission !== 'granted') {
+    state.settings.notifications = false;
+    save();
+    renderAll();
+    return toast('Notifications are blocked. You can allow them in your browser’s site settings.');
+  }
+  state.settings.notifications = true;
+  save();
+  renderAll();
+  toast('Notifications are on while this app is open');
+  checkDue();
+}
+
+function checkDue() {
+  if (!state.settings.notifications || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const d = today();
+  const now = hm();
+  for (const item of dosesOn(d)) {
+    if (item.time === now && !item.log) {
+      notifyOnce(`dose|${doseKey(item)}`, `Time for ${item.med.name}`,
+        [item.med.dose, personName(item.person)].filter(Boolean).join(' · '));
+    }
+  }
+  for (const r of state.reminders) {
+    if (!r.done && r.date === d && r.time === now) {
+      notifyOnce(`reminder|${r.id}|${d}|${now}`, 'Reminder', `${r.text} · ${whoLabel(r.assignee)}`);
+    }
+  }
+}
+
+function notifyOnce(key, title, body) {
+  if (fired.has(key)) return;
+  fired.add(key);
+  if (fired.size > 500) fired.clear();
+  try {
+    new Notification(title, { body, tag: key });
+  } catch (err) {
+    console.warn('Notification could not be shown.', err);
+  }
+}
+
+/* =========================================================
+   20. CONFIRM DIALOG, EXPORT, IMPORT, RESET
+   ========================================================= */
+/** Resolves true only when the user confirms. Typed phrase, if given, must match before OK enables. */
+function confirmAction({ title, message, confirmLabel = 'Confirm', phrase = null, danger = false }) {
+  const dlg = $('#confirm');
+  const ok = $('#confirm-ok');
+  const cancel = $('#confirm-cancel');
+  const input = $('#confirm-input');
+  $('#confirm-title').textContent = title;
+  $('#confirm-msg').textContent = message;
+  ok.textContent = confirmLabel;
+  ok.classList.toggle('danger', danger);
+  $('#confirm-field').hidden = !phrase;
+  input.value = '';
+  if (phrase) {
+    $('#confirm-label').textContent = `Type ${phrase} to continue`;
+    ok.disabled = true;
+    input.oninput = () => { ok.disabled = input.value.trim().toUpperCase() !== phrase; };
+  } else {
+    ok.disabled = false;
+    input.oninput = null;
+  }
+  dlg.returnValue = '';
+  return new Promise((resolve) => {
+    dlg.onclose = () => { dlg.onclose = null; resolve(dlg.returnValue === 'ok'); };
+    dlg.showModal();
+    (phrase ? input : cancel).focus();
+  });
+}
+
+function exportData() {
+  const payload = {
+    app: 'our-almanac',
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    people: state.people,
+    meds: state.meds,
+    logs: state.logs,
+    cycles: state.cycles,
+    reminders: state.reminders,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `our-almanac-${today()}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Export downloaded');
+}
+
+async function importFile(file) {
+  if (!file) return;
+  let parsed;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch {
+    return toast('That file isn’t valid JSON.');
+  }
+  if (!parsed || typeof parsed !== 'object' || typeof parsed.schemaVersion !== 'number') {
+    return toast('That doesn’t look like an Our Almanac export.');
+  }
+  if (parsed.schemaVersion > SCHEMA_VERSION) {
+    return toast('That export was made by a newer version of this app.');
+  }
+  const ok = await confirmAction({
+    title: 'Import this file?',
+    message: 'This replaces the medicines, periods, reminders and names on this device. Your PIN and notification setting stay as they are.',
+    confirmLabel: 'Replace with import',
+    danger: true,
+  });
+  if (!ok) return;
+  state = normalize({ ...parsed, settings: state.settings });
+  resetMedForm();
+  resetCycleForm();
+  resetReminderForm();
+  save();
+  syncNameInputs();
+  fillNames();
+  renderAll();
+  toast('Import complete');
+}
+
+function wipeAll(message = 'Everything has been reset.') {
+  state = freshState();
+  fired.clear();
+  save();
+  resetMedForm();
+  resetCycleForm();
+  resetReminderForm();
+  syncNameInputs();
+  fillNames();
+  setLocked(false);
+  renderAll();
+  show('home');
+  toast(message);
+}
+
+async function resetAll() {
+  const ok = await confirmAction({
+    title: 'Reset all data?',
+    message: 'This removes every medicine, period, reminder, name and the PIN from this device. Export first if you want a copy.',
+    confirmLabel: 'Reset everything',
+    phrase: 'RESET',
+    danger: true,
+  });
+  if (ok) wipeAll('Everything has been reset.');
+}
+
+async function saveNames(form) {
+  clearErrors(form);
+  const fd = new FormData(form);
+  const a = String(fd.get('a') || '').trim().slice(0, 30);
+  const b = String(fd.get('b') || '').trim().slice(0, 30);
+  if (!a) return setError(form, 'a', 'Enter a name for Person A.');
+  if (!b) return setError(form, 'b', 'Enter a name for Person B.');
+  state.people.a.name = a;
+  state.people.b.name = b;
+  save();
+  fillNames();
+  renderAll();
+  toast('Names saved');
+}
+
+/* =========================================================
+   21. EVENTS: navigation, actions, forms, changes
+   Single delegated listeners keep re-rendered markup working.
+   ========================================================= */
+document.addEventListener('click', (e) => {
+  const navBtn = e.target.closest('[data-nav]');
+  if (navBtn) {
+    show(navBtn.dataset.nav, { focus: true });
+    return;
+  }
+
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const { action } = btn.dataset;
+  const id = btn.dataset.id;
+  switch (action) {
+    case 'toggle-dose': toggleDose(btn.dataset.doseKey); break;
+    case 'edit-med': fillMedForm(id); break;
+    case 'toggle-med': toggleMed(id); break;
+    case 'delete-med': deleteMed(id); break;
+    case 'cancel-med': resetMedForm(); break;
+    case 'add-time': addTimeRow('').focus(); break;
+    case 'remove-time':
+      btn.closest('.time-row').remove();
+      renumberTimes();
+      $('[data-action="add-time"]').focus();
+      break;
+    case 'edit-cycle': fillCycleForm(id); break;
+    case 'delete-cycle': deleteCycle(id); break;
+    case 'cancel-cycle': resetCycleForm(); break;
+    case 'end-period': endOpenPeriod(); break;
+    case 'cal-prev': shiftMonth(-1); renderCycle(); refocus('[data-action="cal-prev"]'); break;
+    case 'cal-next': shiftMonth(1); renderCycle(); refocus('[data-action="cal-next"]'); break;
+    case 'edit-reminder': fillReminderForm(id); break;
+    case 'cancel-reminder': resetReminderForm(); break;
+    case 'pin-reminder': togglePin(id); break;
+    case 'done-reminder': toggleReminder(id); break;
+    case 'delete-reminder': deleteReminder(id); break;
+    case 'toggle-notify': toggleNotify(); break;
+    case 'export': exportData(); break;
+    case 'pick-import': $('#import-file').click(); break;
+    case 'reset': resetAll(); break;
+    case 'lock-now': setLocked(true); break;
+    case 'remove-pin': removePin(); break;
+    case 'forgot-pin': forgotPin(); break;
+    default: break;
+  }
+});
+
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (form.closest('dialog')) return;   // the confirm dialog closes itself
+  e.preventDefault();
+  switch (form.id) {
+    case 'med-form': saveMed(form); break;
+    case 'cycle-form': saveCycle(form); break;
+    case 'reminder-form': saveReminder(form); break;
+    case 'names-form': saveNames(form); break;
+    case 'pin-form': savePin(form); break;
+    case 'unlock-form': unlock(form); break;
+    default: break;
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.matches('input[data-dose-key]')) { toggleDose(el.dataset.doseKey); return; }
+  if (el.matches('input[data-check]')) { toggleReminder(el.dataset.check); return; }
+  if (el.id === 'med-date') { ui.medDate = el.value || today(); renderChecklist(); return; }
+  if (el.id === 'import-file') {
+    const file = el.files[0];
+    el.value = '';
+    importFile(file).catch(() => toast('The import didn’t work. Check the file and try again.'));
+    return;
+  }
+  // Keep the end date from being picked before the start date.
+  if (el.name === 'start' && el.form?.id === 'cycle-form') {
+    $('[name="end"]', el.form).min = el.value;
+  }
+});
+
+/* =========================================================
+   22. INIT
+   ========================================================= */
+function init() {
+  $('#med-date').value = ui.medDate;
+  $('#med-date').max = today();
+  resetMedForm();
+  resetCycleForm();
+  resetReminderForm();
+  syncNameInputs();
+  fillNames();
+  renderAll();
+  setLocked(Boolean(state.settings.pinHash));
+  show((location.hash || '').slice(1));
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  document.addEventListener('visibilitychange', onVisibility);
+  checkDue();
+  setInterval(checkDue, 20000);
+}
+
+init();
+</script>
+</body>
+</html>
